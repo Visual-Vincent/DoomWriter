@@ -30,7 +30,9 @@ namespace DoomWriter.GUI
             { "ImageSharp",           new ThirdPartyItem("https://github.com/SixLabors/ImageSharp", "ImageSharp.txt") },
             { "ImageSharp (notices)", new ThirdPartyItem("https://github.com/SixLabors/ImageSharp", "ImageSharp-THIRD-PARTY-NOTICES.txt") },
             { "Silk Icons",           new ThirdPartyItem("https://web.archive.org/web/20230105212205/http://www.famfamfam.com/lab/icons/silk/", "silkicons.txt") },
+#if !FONTEDITOR
             { "Textures",             new ThirdPartyItem("https://freedoom.github.io/", "Textures.txt") },
+#endif
         };
 
         public MainAboutBox()

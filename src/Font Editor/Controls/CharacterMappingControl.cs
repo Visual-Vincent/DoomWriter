@@ -100,7 +100,7 @@ namespace FontEditor
                !int.TryParse(wVal, out var w) || !int.TryParse(hVal, out var h))
                 return false;
 
-            if(x < 0 || y < 0 || w < 0 || h < 0)
+            if(x < 0 || y < 0 || w <= 0 || h <= 0)
                 return false;
 
             var descVal = row.Cells[5].Value?.ToString();
