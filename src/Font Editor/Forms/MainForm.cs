@@ -42,6 +42,7 @@ namespace FontEditor.Forms
         private readonly PaletteViewer paletteViewer = new PaletteViewer() { Dock = DockStyle.Fill };
         private CharacterMappingControl characterMappingsControl;
 
+        private bool isControlDown = false;
         private Point panMouseLastPosition;
         private Glyph selectedCharacterMapping;
 
@@ -239,6 +240,55 @@ namespace FontEditor.Forms
             ImageContainerTableLayoutPanel.AutoScroll = true;
         }
 
+        private void SwitchZoomLevel(bool next = true, bool clamp = false)
+        {
+            var menuItems = ZoomToolStripDropDownButton.DropDownItems
+                .OfType<ToolStripMenuItem>()
+                .Where(m => m.Tag != null && m.Tag is double)
+                .ToArray();
+
+            ToolStripMenuItem selectedItem = menuItems.Where(m => m.Checked).FirstOrDefault();
+            ToolStripMenuItem nextItem = null;
+
+        retry:
+            if(selectedItem == null)
+            {
+                nextItem = menuItems.Single(m => (double)m.Tag == 1.0);
+            }
+            else
+            {
+                int index = Array.IndexOf(menuItems, selectedItem);
+
+                if(next)
+                {
+                    if(index < 1)
+                    {
+                        if(clamp) return;
+                        selectedItem = null;
+                        goto retry;
+                    }
+
+                    index--;
+                }
+                else
+                {
+                    if(index >= menuItems.Length - 1)
+                    {
+                        if(clamp) return;
+                        index = 0;
+                    }
+                    else
+                    {
+                        index++;
+                    }
+                }
+
+                nextItem = menuItems[index];
+            }
+
+            SetImageZoom((double)nextItem.Tag);
+        }
+
         private void UpdateCharacterMappings()
         {
             editedFont.Glyphs.Clear();
@@ -251,16 +301,34 @@ namespace FontEditor.Forms
             }
         }
 
+        protected override void OnMouseWheel(MouseEventArgs e)
+        {
+            base.OnMouseWheel(e);
+
+            if(MainPictureBox.Image == null)
+                return;
+
+            if(!isControlDown || !MainToolStripContainer.ClientRectangle.Contains(e.Location))
+                return;
+
+            if(e.Delta > 0)
+                SwitchZoomLevel(next: true, clamp: true);
+            else
+                SwitchZoomLevel(next: false, clamp: true);
+        }
+
         protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
         {
             if(keyData == Keys.Escape && MainPictureBox.IsSelecting)
             {
+                isControlDown = false;
+
                 MainPictureBox.CancelSelection();
                 StatusLabel.Text = "";
 
                 return true;
             }
-            
+
             return base.ProcessCmdKey(ref msg, keyData);
         }
 
@@ -300,6 +368,22 @@ namespace FontEditor.Forms
 
             editedFont.Dispose();
             ToolStripManager.SaveSettings(this);
+        }
+
+        private void MainForm_KeyDown(object sender, KeyEventArgs e)
+        {
+            var key = e.KeyData & ~Keys.Control;
+
+            if(key == Keys.ControlKey || key == Keys.LControlKey || key == Keys.RControlKey)
+                isControlDown = true;
+        }
+
+        private void MainForm_KeyUp(object sender, KeyEventArgs e)
+        {
+            var key = e.KeyData & ~Keys.Control;
+
+            if(key == Keys.ControlKey || key == Keys.LControlKey || key == Keys.RControlKey)
+                isControlDown = false;
         }
 
         private void MainPictureBox_EditModeChanged(object sender, EventArgs e)
@@ -472,33 +556,7 @@ namespace FontEditor.Forms
 
         private void ZoomToolStripDropDownButton_ButtonClick(object sender, EventArgs e)
         {
-            var menuItems = ZoomToolStripDropDownButton.DropDownItems
-                .OfType<ToolStripMenuItem>()
-                .Where(m => m.Tag != null && m.Tag is double)
-                .ToArray();
-
-            ToolStripMenuItem selectedItem = menuItems.Where(m => m.Checked).FirstOrDefault();
-            ToolStripMenuItem nextItem = null;
-
-        retry:
-            if(selectedItem == null)
-            {
-                nextItem = menuItems.Single(m => (double)m.Tag == 1.0);
-            }
-            else
-            {
-                int index = Array.IndexOf(menuItems, selectedItem);
-
-                if(index < 1)
-                {
-                    selectedItem = null;
-                    goto retry;
-                }
-
-                nextItem = menuItems[index - 1];
-            }
-            
-            SetImageZoom((double)nextItem.Tag);
+            SwitchZoomLevel(next: true);
         }
 
         private void ZoomLevelToolStripTextBox_LostFocus(object sender, EventArgs e)
