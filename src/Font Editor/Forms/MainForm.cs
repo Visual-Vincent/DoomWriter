@@ -311,10 +311,33 @@ namespace FontEditor.Forms
             if(!isControlDown || !MainToolStripContainer.ClientRectangle.Contains(e.Location))
                 return;
 
-            if(e.Delta > 0)
-                SwitchZoomLevel(next: true, clamp: true);
-            else
-                SwitchZoomLevel(next: false, clamp: true);
+            ImageContainerTableLayoutPanel.SuspendRedraw();
+            MainPictureBox.SuspendRedraw();
+
+            try
+            {
+                var outerPos = ImageContainerTableLayoutPanel.PointToClient(MousePosition);
+                var innerPos = MainPictureBox.PointToClient(MousePosition);
+                var oldZoom = MainPictureBox.Zoom;
+
+                if(e.Delta > 0)
+                    SwitchZoomLevel(next: true, clamp: true);
+                else
+                    SwitchZoomLevel(next: false, clamp: true);
+
+                var factor = MainPictureBox.Zoom / oldZoom;
+                var newPos = new Point(
+                    (int)Math.Round(innerPos.X * factor - outerPos.X + MainPictureBox.Margin.Left),
+                    (int)Math.Round(innerPos.Y * factor - outerPos.Y + MainPictureBox.Margin.Top)
+                );
+
+                ImageContainerTableLayoutPanel.AutoScrollPosition = newPos;
+            }
+            finally
+            {
+                MainPictureBox.ResumeRedraw();
+                ImageContainerTableLayoutPanel.ResumeRedraw();
+            }
         }
 
         protected override bool ProcessCmdKey(ref Message msg, Keys keyData)

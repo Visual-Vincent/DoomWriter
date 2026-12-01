@@ -16,6 +16,8 @@ namespace FontEditor
 
         private static readonly Pen DesignerPen = new Pen(Color.FromKnownColor(KnownColor.ControlDark), 1.0f) { DashStyle = DashStyle.Dash };
 
+        private bool paintSuspended = false;
+
         private Image image;
         private double zoom = 1.0f;
 
@@ -151,8 +153,19 @@ namespace FontEditor
         /// <param name="e">A <see cref="PaintEventArgs"/> that contains the event data.</param>
         protected override void OnPaint(PaintEventArgs e)
         {
+            if(paintSuspended)
+                return;
+
             OnPaintInternal(e);
             base.OnPaint(e);
+        }
+
+        protected override void OnPaintBackground(PaintEventArgs e)
+        {
+            // Not checking for suspended paint, as doing so causes the control to flicker black.
+            // However, merely overriding OnPaintBackground makes the redraw behave differently
+            // and in a way that minimizes the amount of flickering when in a scrollable container.
+            base.OnPaintBackground(e);
         }
 
         /// <summary>
@@ -177,6 +190,31 @@ namespace FontEditor
                 else
                     e.Graphics.DrawRectangle(DesignerPen, 0, 0, Width - 1, Height - 1);
             }
+        }
+
+        /// <summary>
+        /// Resumes redrawing of the control.
+        /// </summary>
+        public void ResumeRedraw()
+        {
+            paintSuspended = false;
+
+            if(NativeMethods.IsWindows)
+                NativeMethods.SendMessage(Handle, NativeMethods.WM_SETREDRAW, new IntPtr(1), IntPtr.Zero);
+
+            Invalidate(true);
+            Update();
+        }
+
+        /// <summary>
+        /// Temporarily suspends redrawing of the control.
+        /// </summary>
+        public void SuspendRedraw()
+        {
+            paintSuspended = true;
+
+            if(NativeMethods.IsWindows)
+                NativeMethods.SendMessage(Handle, NativeMethods.WM_SETREDRAW, IntPtr.Zero, IntPtr.Zero);
         }
     }
 }

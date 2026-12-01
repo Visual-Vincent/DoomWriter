@@ -45,7 +45,7 @@
             this.AboutMenuItem = new System.Windows.Forms.MenuItem();
             this.MainSplitContainer = new System.Windows.Forms.SplitContainer();
             this.MainToolStripContainer = new System.Windows.Forms.ToolStripContainer();
-            this.ImageContainerTableLayoutPanel = new System.Windows.Forms.TableLayoutPanel();
+            this.ImageContainerTableLayoutPanel = new FontEditor.OptimizedTableLayoutPanel();
             this.MainPictureBox = new FontEditor.EditorPictureBox();
             this.InfoLabel = new System.Windows.Forms.Label();
             this.FileToolStrip = new System.Windows.Forms.ToolStrip();
@@ -498,7 +498,7 @@
         private System.Windows.Forms.ToolStripButton SaveToolStripButton;
         private System.Windows.Forms.ToolStripSeparator ToolStripSeparator1;
         private System.Windows.Forms.ToolStripButton HelpToolStripButton;
-        private System.Windows.Forms.TableLayoutPanel ImageContainerTableLayoutPanel;
+        private FontEditor.OptimizedTableLayoutPanel ImageContainerTableLayoutPanel;
         private EditorPictureBox MainPictureBox;
         private System.Windows.Forms.Label InfoLabel;
         private System.Windows.Forms.MenuItem SetFontImageMenuItem;
